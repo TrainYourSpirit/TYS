@@ -29,6 +29,19 @@
   var f=document.getElementById('app'), sp=document.getElementById('splash');
   f.addEventListener('load', function(){ setTimeout(function(){ sp.classList.add('hide'); }, 500); });
   setTimeout(function(){ sp.classList.add('hide'); }, 9000);
+    /* 記住登入橋接：登入存在啟動頁(第一方，iOS 不清)，App 用 postMessage 存取 */
+  window.addEventListener('message', function(e){
+    var d = e.data || {};
+    if (d.type === 'tys-hello') {
+      var stored = null;
+      try { stored = localStorage.getItem('tys_remember') || null; } catch(x){}
+      try { e.source.postMessage({ type:'tys-remember', data: stored }, e.origin); } catch(x){}
+    } else if (d.type === 'tys-save') {
+      try { localStorage.setItem('tys_remember', d.data || ''); } catch(x){}
+    } else if (d.type === 'tys-clear') {
+      try { localStorage.removeItem('tys_remember'); } catch(x){}
+    }
+  });
 </script>
 </body>
 </html>
